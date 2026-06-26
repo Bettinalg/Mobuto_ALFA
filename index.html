@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ES">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EL MUNDO DE MOBUTO - EDICIÓN INTEGRAL</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Andika', sans-serif;
+            text-transform: uppercase;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #FDF6E2;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #contenedor-juego {
+            background-color: #FFFFFF;
+            width: 100%;
+            max-width: 800px;
+            border: 6px solid #4CAF50;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        #cabecera {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 4px dashed #7ED321;
+            padding-bottom: 10px;
+        }
+
+        .btn-audio {
+            background-color: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #E65100;
+        }
+
+        .btn-audio:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        #titulo-nivel {
+            font-size: 18px;
+            color: #4A4A4A;
+            font-weight: bold;
+            text-align: center;
+            max-width: 60%;
+        }
+
+        #pantalla-activa {
+            width: 100%;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .consigna {
+            font-size: 22px;
+            color: #2E7D32;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .avatar-marcador {
+            width: 120px;
+            height: 120px;
+            background-color: #E8F5E9;
+            border: 4px solid #81C784;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 45px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .bloque-letras {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .letra-ficha {
+            background-color: #42A5F5;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid #1E88E5;
+            box-shadow: 0 4px 0 #1565C0;
+        }
+
+        .letra-ficha.vacia {
+            background-color: #E0E0E0;
+            border: 3px dashed #9E9E9E;
+            box-shadow: none;
+            color: #9E9E9E;
+            font-size: 24px;
+        }
+
+        .opcion-bloque {
+            background-color: #FFF;
+            border: 4px solid #42A5F5;
+            border-radius: 15px;
+            padding: 12px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 8px;
+            width: 85%;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1E88E5;
+        }
+
+        .opcion-bloque:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn-sub-menu {
+            background-color: #0288D1;
+            border-color: #01579B;
+            color: white;
+            box-shadow: 0 5px 0 #013A63;
+        }
+
+        .btn-menu-principal {
+            background-color: #8E24AA;
+            border-color: #6A1B9A;
+            color: white;
+            box-shadow: 0 5px 0 #4A148C;
+        }
+
+        #barra-progreso-contenedor {
+            width: 100%;
+            background-color: #E0E0E0;
+            height: 22px;
+            border-radius: 15px;
+            margin-top: 25px;
+            overflow: hidden;
+            border: 2px solid #9E9E9E;
+        }
+
+        #barra-progreso-llenado {
+            width: 5%;
+            height: 100%;
+            background-color: #4CAF50;
+            transition: width 0.4s ease;
+        }
+
+        #feedback {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #feedback-texto {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2E7D32;
+            margin-bottom: 20px;
+        }
+
+        #feedback-icono {
+            font-size: 70px;
+            margin-bottom: 20px;
+            animation: brinco 0.6s infinite alternate;
+        }
+
+        .btn-siguiente {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 22px;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #388E3C;
+            font-weight: bold;
+        }
+
+        .btn-volver-atras {
+            background-color: #78909C;
+            color: white;
+            font-size: 16px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 3px 0 #546E7A;
+        }
+
+        #pie-institucional {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #555555;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        @keyframes brinco {
+            from { transform: translateY(0); }
+            to { transform: translateY(-12px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="contenedor-juego">
+    <div id="cabecera">
+        <button class="btn-audio" onclick="reproducirConsigna()">🔊</button>
+        <div id="titulo-nivel">MENÚ PRINCIPAL</div>
+        <div style="font-size: 22px;">⭐ <span id="puntos">0</span></div>
+    </div>
+
+    <div id="pantalla-activa"></div>
+
+    <div id="barra-progreso-contenedor">
+        <div id="barra-progreso-llenado"></div>
+    </div>
+
+    <div id="feedback">
+        <div id="feedback-icono">🎉</div>
+        <div id="feedback-texto">¡EXCELENTE!</div>
+        <button class="btn-siguiente" id="btn-feedback-accion" onclick="avanzarLogicaSiguiente()">CONTINUAR</button>
+    </div>
+</div>
+
+<!-- TEXTO SOLICITADO FIJO ABAJO DEL CONTENEDOR -->
+<div id="pie-institucional">EP N° 30-Mercedes-ALFA</div>
+
+<script>
+    // BANCO DATOS TOTALMENTE COMPATIBLE CON PANTALLAS ESCOLARES (ALAS CAMBIADO A PALOMAS)
+    const BANCO_PALABRAS = [
+        { p: "MOBUTO", i: "🐝" }, { p: "AVISPÓN", i: "🐝" }, { p: "TITO", i: "🐛" },
+        { p: "CIEMPIÉS", i: "🐛" }, { p: "LIMÓN", i: "🍋" }, { p: "ZAPATOS", i: "👟" },
+        { p: "FIESTA", i: "🎈" }, { p: "MARIPOSA", i: "🦋" }, { p: "LULO", i: "🦗" },
+        { p: "LULA", i: "🦗" }, { p: "ARAÑA", i: "🕷️" }, { p: "PIOJO", i: "🐜" },
+        { p: "CHINCHE", i: "🐞" }, { p: "HOJA", i: "🍃" }, { p: "ALAS", i: "🕊️🕊️" }
+    ];
+
+    const BANCO_ORACIONES = [
+        "MOBUTO VUELA ALTO", "TITO PIDE AYUDA", "EL AVISPÓN LLEGA", "TODOS FESTEJAN",
+        "TITO TIENE SUEÑO", "LA MARIPOSA VUELA", "EL CIEMPIÉS LLORA", "LULO SE CASA",
+        "LULA SE CASA", "LA ARAÑA OPINA", "EL PIOJO SE OLVIDA", "LA CHINCHE SONRÍE",
+        "MOBUTO BUSCA AMIGOS", "EL BARRIO AYUDA", "TITO BUSCA ZAPATOS", "LA REUNIÓN DURÓ HORAS",
+        "TODOS VAN DESCALZOS", "LA FIESTA EMPEZÓ", "TITO BAILA TANGO", "MOBUTO HACE MUECAS"
+    ];
+
+    const PREGUNTAS_N2 = [
+        { q: "¿QUIÉN LLORABA EN LA PLANTA DE LIMÓN?", o: ["TITO CIEMPIÉS", "EL AVISPÓN MOBUTO"], r: "TITO CIEMPIÉS" },
+        { q: "¿QUÉ LE FALTABA A TITO PARA IR A LA FIESTA?", o: ["SUS CIEN ZAPATOS", "ALAS PARA VOLAR"], r: "SUS CIEN ZAPATOS" },
+        { q: "¿QUIÉN SALIÓ VOLANDO A BUSCAR AYUDA?", o: ["EL AVISPÓN MOBUTO", "LA ARAÑA TEXTIL"], r: "EL AVISPÓN MOBUTO" },
+        { q: "¿CÓMO DECIDIERON IR TODOS A LA FIESTA?", o: ["TODOS DESCALZOS", "CON COMPRAS NUEVAS"], r: "TODOS DESCALZOS" }
+    ];
+
+    const PREGUNTAS_COMPLEJAS_N3 = [
+        { q: "¿POR QUÉ LA REUNIÓN DE LOS VECINOS DURÓ MUCHAS HORAS?", o: ["PORQUE ARREGLAR CIEN ZAPATOS ERA MUY DIFÍCIL", "PORQUE SE QUEDARON JUGANDO A LAS CARTAS"], r: "PORQUE ARREGLAR CIEN ZAPATOS ERA MUY DIFÍCIL" },
+        { q: "¿QUÉ APRENDIERON LOS VECINOS SOBRE LA EMPATÍA Y EL TRABAJO EN EQUIPO?", o: ["QUE LA SOLIDARIDAD HACE QUE NADIE SE QUEDE AFUERA", "QUE ES MEJOR IR A LAS FIESTAS SIN AVISAR"], r: "QUE LA SOLIDARIDAD HACE QUE NADIE SE QUEDE AFUERA" },
+        { q: "¿QUÉ ENTORNO O MUNDOAMBIENTE PROTEGE A ESTOS PERSONAJES?", o: ["LA PLANTA DE LIMÓN Y LA NATURALEZA DEL BARRIO", "UNA GRAN CIUDAD DE CEMENTO"], r: "LA PLANTA DE LIMÓN Y LA NATURALEZA DEL BARRIO" },
+        { q: "¿CÓMO REACCIONÓ EL BARRIO ANTE EL PROBLEMA DE TITO?", o: ["DEJARON DE LADO SUS DIFERENCIAS PARA BUSCAR UNA SOLUCIÓN", "CADA UNO SE QUEDÓ EN SU CASA SIN IMPORTARLES"], r: "DEJARON DE LADO SUS DIFERENCIAS PARA BUSCAR UNA SOLUCIÓN" },
+        { q: "¿POR QUÉ SE CONSIDERA A MOBUTO UN LÍDER EN ESTA HISTORIA?", o: ["PORQUE COMUNICÓ EL PROBLEMA Y MOVILIZÓ A TODOS", "PORQUE ERA EL MÁS GRANDE Y TENÍA AGUIJÓN"], r: "PORQUE COMUNICÓ EL PROBLEMA Y MOVILIZÓ A TODOS" },
+        { q: "¿CUÁL FUE EL DESENLACE DE LA BODA DE LULO Y LULA?", o: ["FUE UNA GRAN FIESTA DONDE TODOS BAILARON DESCALZOS", "SE SUSPENDIÓ PORQUE HACÍA MUCHO FRÍO"], r: "FUE UNA GRAN FIESTA DONDE TODOS BAILARON DESCALZOS" },
+        { q: "¿QUÉ ROL TUVO LA CHINCHE EN LA DISCUSIÓN DEL BARRIO?", o: ["PROPUSO SOLUCIONES CON UNA SONRISA AMABLE", "SE ENOJÓ Y SE FUE DE LA REUNIÓN"], r: "PROPUSO SOLUCIONES CON UNA SONRISA AMABLE" },
+        { q: "¿POR QUÉ EL PIOJO SE OLVIDÓ DE LLEVAR LAS HERRAMIENTAS?", o: ["POR LA DISTRACCIÓN Y EL APURO DE AYUDAR", "PORQUE NO QUERÍA TRABAJAR"], r: "POR LA DISTRACCIÓN Y EL APURO DE AYUDAR" },
+        { q: "¿QUÉ SIMBOLIZA QUE TODOS SE SACARAN LOS ZAPATOS?", o: ["QUE SE PUSIERON EN EL LUGAR DE TITO POR IGUALDAD", "QUE TENÍAN MUCHO CALOR EN LOS PIES"], r: "QUE SE PUSIERON EN EL LUGAR DE TITO POR IGUALDAD" },
+        { q: "¿QUÉ HUBIERA PASADO SI MOBUTO NO ESCUCHABA EL LLANTO DE TITO?", o: ["TITO SE HABRÍA QUEDADO SOLO Y TRISTE SIN IR A LA FIESTA", "LA FIESTA HUBIERA SIDO IGUAL DE DIVERTIDA"], r: "TITO SE HABRÍA QUEDADO SOLO Y TRISTE SIN IR A LA FIESTA" }
+    ];
+
+    const ORACIONES_SIN_VERBO_N3 = [
+        { frase: "MOBUTO ______ ALTO POR EL CIELO.", v: "VUELA", o: ["VUELA", "CAMINA"] },
+        { frase: "TITO NICOLÁS ______ AYUDA A SUS VECINOS.", v: "PIDE", o: ["PIDE", "MIRA"] },
+        { frase: "EL AVISPÓN ______ RÁPIDO A LA PLANTA.", v: "LLEGA", o: ["LLEGA", "CORRE"] },
+        { frase: "TODOS LOS BICHOS ______ EN EL CASAMIENTO.", v: "FESTEJAN", o: ["FESTEJAN", "DUERMEN"] },
+        { frase: "EL CIEMPIÉS ______ PORQUE TIENE PENA.", v: "LLORA", o: ["LLORA", "CANTA"] },
+        { frase: "LULO Y LULA ______ EN EL BARRIO.", v: "SE CASAN", o: ["SE CASAN", "SE ENGAÑAN"] },
+        { frase: "LA CHINCHE ______ ANTE LAS PROPUESTAS.", v: "SONRÍE", o: ["SONRÍE", "GRITA"] },
+        { frase: "LOS VECINOS ______ A BUSCAR SOLUCIONES.", v: "AYUDAN", o: ["AYUDAN", "ESCONDEN"] },
+        { frase: "TITO ______ TANGO TOTALMENTE DESCALZO.", v: "BAILA", o: ["BAILA", "SALTA"] },
+        { frase: "LA GRAN REUNIÓN ______ MUCHAS HORAS.", v: "DURÓ", o: ["DURÓ", "TERMINÓ"] }
+    ];
+
+    let faseActual = "MENU_PRINCIPAL";
+    let subFase = "";
+    let indicePalabra = 0;
+    let indiceOracion = 0;
+    let indicePregunta = 0;
+    let puntaje = 0;
+    let consignaVoz = "";
+    let letrasEsperadas = [];
+    let cuentaLetrasValidas = 0;
+
+    window.onload = function() {
+        mostrarMenuPrincipal();
+    };
+
+    function mostrarMenuPrincipal() {
+        faseActual = "MENU_PRINCIPAL";
+        document.getElementById('titulo-nivel').innerText = "MENÚ PRINCIPAL";
+        let area = document.getElementById('pantalla-activa');
+        area.innerHTML = `
+            <p class="consigna">ELEGÍ UN NIVEL PARA COMENZAR</p>
+            <button class="opcion-bloque btn-menu-principal" onclick="mostrarSubMenu(1)">NIVEL 1: PALABRAS 🐝</button>
+            <button class="opcion-bloque btn-menu-principal" onclick="mostrarSubMenu(2)">NIVEL 2: ORACIONES 📖</button>
+            <button class="opcion-bloque btn-menu-principal" onclick="mostrarSubMenu(3)">NIVEL 3: EXPERTO 🏅</button>
+        `;
+        consignaVoz = "ELEGÍ UN NIVEL DE JUEGO TOCANDO LA PANTALLA.";
+        reproducirConsigna();
+    }
+
+    function mostrarSubMenu(nivel) {
+        let area = document.getElementById('pantalla-activa');
+        if(nivel === 1) {
+            document.getElementById('titulo-nivel').innerText = "SUBMENÚ - NIVEL 1";
+            area.innerHTML = `
+                <p class="consigna">ELEGÍ LA ACTIVIDAD DE PALABRAS</p>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('ARMAR_PALABRAS')">OPCIÓN A: ARMAR PALABRAS 🔠</button>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('LETRA_FALTA')">OPCIÓN B: ESCRIBIR VOCAL QUE FALTA ✏️</button>
+                <button class="btn-volver-atras" onclick="mostrarMenuPrincipal()">⬅ VOLVER</button>
+            `;
+        } else if(nivel === 2) {
+            document.getElementById('titulo-nivel').innerText = "SUBMENÚ - NIVEL 2";
+            area.innerHTML = `
+                <p class="consigna">ELEGÍ LA ACTIVIDAD DE ORACIONES</p>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('ARMAR_ORACIONES')">OPCIÓN A: ARMAR ORACIONES 📖</button>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('RESPONDER_PREGUNTAS_N2')">OPCIÓN B: RESPONDER PREGUNTAS ❓</button>
+                <button class="btn-volver-atras" onclick="mostrarMenuPrincipal()">⬅ VOLVER</button>
+            `;
+        } else if(nivel === 3) {
+            document.getElementById('titulo-nivel').innerText = "SUBMENÚ - NIVEL 3";
+            area.innerHTML = `
+                <p class="consigna">ELEGÍ LA ACTIVIDAD EXPERTA</p>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('PREGUNTAS_COMPLEJAS')">OPCIÓN A: 10 PREGUNTAS COMPLEJAS 🧠</button>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('COMPLETAR_VERBOS')">OPCIÓN B: COMPLETAR EL VERBO ✏️</button>
+                <button class="btn-volver-atras" onclick="mostrarMenuPrincipal()">⬅ VOLVER</button>
+            `;
+        }
+        consignaVoz = "SELECCIONÁ LA ACTIVIDAD QUE QUERÉS RESOLVER.";
+        reproducirConsigna();
+    }
+
+    function iniciarActividad(tipo) {
+        subFase = tipo;
+        indicePalabra = 0;
+        indiceOracion = 0;
+        indicePregunta = 0;
+        ejecutarFlujoRuta();
+    }
+
+    function ejecutarFlujoRuta() {
+        let area = document.getElementById('pantalla-activa');
+        area.innerHTML = "";
+
+        if (subFase === "ARMAR_PALABRAS") {
+            if(indicePalabra >= BANCO_PALABRAS.length) { finalizarSubActividad(1); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 1: ARMAR PALABRA ${indicePalabra + 1}/${BANCO_PALABRAS.length}`;
+            let item = BANCO_PALABRAS[indicePalabra];
+            letrasEsperadas = item.p.split("");
+            cuentaLetrasValidas = 0;
+            let mezcladas = [...letrasEsperadas].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna">ORDENÁ LAS LETRAS DE LA PALABRA</p>
+                <div class="avatar-marcador">${item.i}</div>
+                <div class="bloque-letras" id="casilleros-letras">${letrasEsperadas.map(()=>`<span class="letra-ficha vacia"></span>`).join("")}</div>
+                <div class="bloque-letras">${mezcladas.map(l=>`<button class="letra-ficha" onclick="validarLetraMover(this, '${l}')">${l}</button>`).join("")}</div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(1)">⬅ CAMBIAR JUEGO</button>
+            `;
+            consignaVoz = `ORDENÁ LAS LETRAS DE LA PALABRA ${item.p}.`;
+        } 
+        
+        else if (subFase === "LETRA_FALTA") {
+            if(indicePalabra >= BANCO_PALABRAS.length) { finalizarSubActividad(1); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 1: VOCALES ${indicePalabra + 1}/${BANCO_PALABRAS.length}`;
+            let item = BANCO_PALABRAS[indicePalabra];
+            
+            let arrLetras = item.p.split("");
+            let vocalSacada = "";
+            let indiceVocal = -1;
+            for(let i=0; i<arrLetras.length; i++){
+                if(["A","E","I","O","U"].includes(arrLetras[i])){
+                    vocalSacada = arrLetras[i];
+                    indiceVocal = i;
+                    break;
+                }
+            }
+            if(indiceVocal === -1) { vocalSacada = arrLetras[arrLetras.length-1]; indiceVocal = arrLetras.length-1; }
+            
+            let estructuraHtml = arrLetras.map((l, idx) => {
+                if(idx === indiceVocal) return `<span class="letra-ficha vacia" id="vocal-h">?</span>`;
+                return `<span class="letra-ficha" style="background-color:#90A4AE; border-color:#78909C;">${l}</span>`;
+            }).join("");
+
+            let opcionesVocales = ["A","E","I","O","U"];
+
+            area.innerHTML = `
+                <p class="consigna">¿QUÉ VOCAL FALTA EN ESTA PALABRA?</p>
+                <div class="avatar-marcador">${item.i}</div>
+                <div class="bloque-letras">${estructuraHtml}</div>
+                <div class="bloque-letras">
+                    ${opcionesVocales.map(v => `<button class="letra-ficha" style="background-color:#FF7043; border-color:#F4511E; box-shadow: 0 4px 0 #D84315;" onclick="validarVocalFaltante('${v}', '${vocalSacada}')">${v}</button>`).join("")}
+                </div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(1)">⬅ CAMBIAR JUEGO</button>
+            `;
+            consignaVoz = `¿QUÉ VOCAL LE FALTA A LA PALABRA ${item.p}?`;
+        }
+
+        else if (subFase === "ARMAR_ORACIONES") {
+            if(indiceOracion >= BANCO_ORACIONES.length) { finalizarSubActividad(2); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 2: ORACIÓN ${indiceOracion + 1}/${BANCO_ORACIONES.length}`;
+            let oracionTexto = BANCO_ORACIONES[indiceOracion];
+            let perfectas = oracionTexto.split(" ");
+            window.usuarioOracionRuta = [];
+            let mezcladas = [...perfectas].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna">ARMÁ LA ORACIÓN TOCANDO LAS PALABRAS</p>
+                <div class="avatar-marcador">📖</div>
+                <div class="opcion-bloque" style="background-color: #E8F5E9; border-color: #4CAF50;" id="pizarra-oracion">...</div>
+                <div class="bloque-letras">${mezcladas.map(p => `<button class="opcion-bloque" style="width:auto; font-size:16px;" onclick="validarPalabraOracion(this, '${p}', '${oracionTexto}')">${p}</button>`).join("")}</div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(2)">⬅ CAMBIAR JUEGO</button>
+            `;
+            consignaVoz = "CONSTRUÍ LA ORACIÓN TOCANDO CADA PALABRA EN ORDEN.";
+        }
+
+        else if (subFase === "RESPONDER_PREGUNTAS_N2") {
+            if(indicePregunta >= PREGUNTAS_N2.length) { finalizarSubActividad(2); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 2: PREGUNTA ${indicePregunta + 1}/${PREGUNTAS_N2.length}`;
+            let item = PREGUNTAS_N2[indicePregunta];
+            let opcionesMezcladas = [...item.o].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna">${item.q}</p>
+                <div class="avatar-marcador">❓</div>
+                ${opcionesMezcladas.map(opt => `<button class="opcion-bloque" onclick="validarOpcionGenerica('${opt}', '${item.r}')">${opt}</button>`).join("")}
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(2)">⬅ CAMBIAR JUEGO</button>
+            `;
+            consignaVoz = item.q;
+        }
+
+        else if (subFase === "PREGUNTAS_COMPLEJAS") {
+            if(indicePregunta >= PREGUNTAS_COMPLEJAS_N3.length) { finalizarSubActividad(3); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 3: COMPRENSIÓN ${indicePregunta + 1}/${PREGUNTAS_COMPLEJAS_N3.length}`;
+            let item = PREGUNTAS_COMPLEJAS_N3[indicePregunta];
+            let opcionesMezcladas = [...item.o].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna" style="font-size:18px; padding:0 10px;">${item.q}</p>
+                <div class="avatar-marcador">🧠</div>
+                ${opcionesMezcladas.map(opt => `<button class="opcion-bloque" style="font-size:16px;" onclick="validarOpcionGenerica('${opt}', '${item.r}')">${opt}</button>`).join("")}
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(3)">⬅ CAMBIAR JUEGO</button>
+            `;
+            consignaVoz = item.q;
+        }
+
+        else if (subFase === "COMPLETAR_VERBOS") {
+            if(indiceOracion >= ORACIONES_SIN_VERBO_N3.length) { finalizarSubActividad(3); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 3: VERBOS ${indiceOracion + 1}/${ORACIONES_SIN_VERBO_N3.length}`;
+            let item = ORACIONES_SIN_VERBO_N3[indiceOracion];
+            let verbosMezclados = [...item.o].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna">¿CUÁL ES EL VERBO QUE FALTA EN LA ORACIÓN?</p>
+                <div class="opcion-bloque" style="background-color:#FFFDE7; border-color:#FBC02D; font-size:18px;">${item.frase}</div>
+                <div class="bloque-letras" style="margin-top:20px;">
+                    ${verbosMezclados.map(opt => `<button class="opcion-bloque" onclick="validarOpcionGenerica('${opt}', '${item.v}')">${opt}</button>`).join("")}
+                </div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(3)">⬅ CAMBIAR JUEGO</button>
+            `;
+            consignaVoz = "COMPLETÁ LA ORACIÓN COLOCANDO EL VERBO CORRECTO.";
+        }
+
+        reproducirConsigna();
+        
+        let actual = indicePalabra + indiceOracion + indicePregunta + 1;
+        let porc = Math.min(100, Math.max(10, Math.floor((actual / 20) * 100)));
+        document.getElementById('barra-progreso-llenado').style.width = porc + "%";
+    }
+
+    function validarLetraMover(boton, letra) {
+        if(letra === letrasEsperadas[cuentaLetrasValidas]) {
+            let huecos = document.getElementById('casilleros-letras').getElementsByClassName('letra-ficha');
+            huecos[cuentaLetrasValidas].innerText = letra;
+            huecos[cuentaLetrasValidas].classList.remove('vacia');
+            boton.style.visibility = "hidden";
+            cuentaLetrasValidas++;
+            if(cuentaLetrasValidas === letrasEsperadas.length) {
+                mostrarFeedback(`¡MUY BIEN! ARMASTE ${BANCO_PALABRAS[indicePalabra].p}`, "🎉");
+            }
+        } else {
+            mostrarFeedback("ESA LETRA NO VA AHÍ. INTENTÁ OTRA.", "❌", true);
+        }
+    }
+
+    function validarVocalFaltante(vocalTocada, vocalReal) {
+        if(vocalTocada === vocalReal) {
+            document.getElementById('vocal-h').innerText = vocalReal;
+            document.getElementById('vocal-h').classList.remove('vacia');
+            mostrarFeedback(`¡EXCELENTE! LA VOCAL ERA LA ${vocalReal}`, "🎉");
+        } else {
+            mostrarFeedback("ESA VOCAL NO QUEDA BIEN AHÍ. INTENTÁ OTRA.", "❌", true);
+        }
+    }
+
+    function validarPalabraOracion(boton, palabra, oracionCompleta) {
+        let arrCorrecto = oracionCompleta.split(" ");
+        let sigPos = window.usuarioOracionRuta.length;
+        if(palabra === arrCorrecto[sigPos]) {
+            window.usuarioOracionRuta.push(palabra);
+            document.getElementById('pizarra-oracion').innerText = window.usuarioOracionRuta.join(" ");
+            boton.style.visibility = "hidden";
+            if(window.usuarioOracionRuta.length === arrCorrecto.length) {
+                mostrarFeedback(oracionCompleta, "🌟");
+            }
+        } else {
+            mostrarFeedback("ESA PALABRA NO SIGUE EN ESTE ORDEN.", "❌", true);
+        }
+    }
+
+    function validarOpcionGenerica(seleccionada, respuestaReal) {
+        if(seleccionada === respuestaReal) {
+            mostrarFeedback("¡EXCELENTE! RESPUESTA CORRECTA.", "🎉");
+        } else {
+            mostrarFeedback("ESA NO ES LA RESPUESTA CORRECTA. INTENTÁ DE NUEVO.", "❌", true);
+        }
+    }
+
+    function mostrarFeedback(saludo, icono, esError = false) {
+        const fb = document.getElementById('feedback');
+        document.getElementById('feedback-texto').innerText = saludo;
+        document.getElementById('feedback-icono').innerText = icono;
+        
+        if (esError) {
+            document.getElementById('feedback-texto').style.color = "#E53935";
+            document.getElementById('btn-feedback-accion').innerText = "VOLVER A INTENTAR";
+            document.getElementById('btn-feedback-accion').onclick = function() { fb.style.display = 'none'; };
+        } else {
+            document.getElementById('feedback-texto').style.color = "#2E7D32";
+            document.getElementById('btn-feedback-accion').innerText = "CONTINUAR";
+            // SE ASEGURA DE APAGAR LA VENTANA Y DISPARAR EL AVANCE AUTOMÁTICO
+            document.getElementById('btn-feedback-accion').onclick = function() { fb.style.display = 'none'; avanzarLogicaSiguiente(); };
+            puntaje += 10;
+            document.getElementById('puntos').innerText = puntaje;
+        }
+        fb.style.display = 'flex';
+        if ('speechSynthesis' in window) {
+            let ut = new SpeechSynthesisUtterance(saludo.toLowerCase());
+            ut.lang = 'es-AR';
+            window.speechSynthesis.speak(ut);
+        }
+    }
+
+    function avanzarLogicaSiguiente() {
+        if (subFase === "ARMAR_PALABRAS" || subFase === "LETRA_FALTA") {
+            indicePalabra++;
+        } else if (subFase === "ARMAR_ORACIONES" || subFase === "COMPLETAR_VERBOS") {
+            indiceOracion++;
+        } else if (subFase === "RESPONDER_PREGUNTAS_N2" || subFase === "PREGUNTAS_COMPLEJAS") {
+            indicePregunta++;
+        }
+        ejecutarFlujoRuta();
+    }
+
+    function finalizarSubActividad(nivelRegreso) {
+        let area = document.getElementById('pantalla-activa');
+        document.getElementById('titulo-nivel').innerText = "¡FELICITACIONES!";
+        document.getElementById('barra-progreso-llenado').style.width = "100%";
+        
+        area.innerHTML = `
+            <div style="background-color: #FFF9C4; border: 8px double #FBC02D; padding: 25px; border-radius: 15px; text-align: center; width: 100%;">
+                <h1 style="color: #F57F17; font-size: 28px; margin: 0 0 10px 0;">🏅 DIPLOMA ALFA 🏅</h1>
+                <p style="font-size: 18px; font-weight: bold; color: #2E7D32;">¡CUMPLISTE LA ACTIVIDAD CON ÉXITO!</p>
+                <h2 style="color: #388E3C; font-size: 20px;">EXPLORADOR DEL MUNDO DE MOBUTO</h2>
+                <div style="font-size: 55px; margin: 15px 0;">🐝✨🐛✨🍋</div>
+                <button class="opcion-bloque btn-sub-menu" style="width:100%; margin-top:10px;" onclick="mostrarSubMenu(${nivelRegreso})">VOLVER A LAS OPCIONES</button>
+                <button class="opcion-bloque btn-menu-principal" style="width:100%;" onclick="mostrarMenuPrincipal()">IR AL MENÚ PRINCIPAL 🏠</button>
+            </div>
+        `;
+        consignaVoz = "¡excelente! cumpliste toda la actividad con éxito. felicitaciones.";
+        reproducirConsigna();
+    }
+
+    function reproducirConsigna() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            let utterance = new SpeechSynthesisUtterance(consignaVoz.toLowerCase());
+            utterance.lang = 'es-AR';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+</script>
+
+</body>
+</html>
